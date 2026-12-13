@@ -55,7 +55,10 @@ def login_page():
             pw = st.text_input("Password", type="password")
             if st.form_submit_button("Register"):
                 ok, msgs = auth.add_user(sid, name, email, pw, "Student")
-                st.success(msgs[0]) if ok else show_errors(msgs)
+                if ok:
+                    st.success(msgs[0])
+                else:
+                    show_errors(msgs)
 
 
 # ---------------------------------------------------------------- Shared: detail view
@@ -68,7 +71,10 @@ def show_detail(row):
     st.info(row["description"])
     r = cm.responses(int(row["id"]))
     st.markdown("**Staff responses**")
-    st.dataframe(r, width='stretch', hide_index=True) if not r.empty else st.caption("No responses yet.")
+    if r.empty:
+        st.caption("No responses yet.")
+    else:
+        st.dataframe(r, width='stretch', hide_index=True)
     st.markdown("**Status history**")
     st.dataframe(cm.history(int(row["id"])), width='stretch', hide_index=True)
 
@@ -184,7 +190,10 @@ def staff_text_analysis(user):
     st.subheader("Similar complaints")
     thr = st.slider("Similarity threshold", 0.1, 0.9, 0.25, 0.05)
     groups = ta.group_similar(df, thr)
-    st.dataframe(pd.DataFrame(groups), width='stretch', hide_index=True) if groups else st.caption("No groups.")
+    if groups:
+        st.dataframe(pd.DataFrame(groups), width='stretch', hide_index=True)
+    else:
+        st.caption("No groups.")
     st.subheader("Try the category suggester")
     t = st.text_area("Type a complaint")
     if t:
@@ -239,7 +248,10 @@ def admin_users(user):
             d = st.selectbox("Department (staff)", ["None"] + list(depts))
             if st.form_submit_button("Add"):
                 ok, msgs = auth.add_user(lid, name, email, pw, role, depts.get(d))
-                st.success(msgs[0]) if ok else show_errors(msgs)
+                if ok:
+                    st.success(msgs[0])
+                else:
+                    show_errors(msgs)
     with t2:
         if not users.empty:
             pick = st.selectbox("User", users["login_id"].tolist())
